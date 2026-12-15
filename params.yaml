@@ -1,0 +1,61 @@
+# Единый источник настроек. Этап 1 (только Bitext) сохранён в artifacts/history_bitext/.
+data:
+  seed: 42
+  bitext_per_intent: 60        # добавка к ABCD; для команды care это единственный источник
+  bitext_care_per_intent: 250
+  clinc_train: 1500
+  sources:
+    abcd: {revision: 6b8700ce67c6b37b062dd7a60abc76d7ef832a97, license: MIT}
+    clinc_oos: {revision: 155b9c710419136e17307b80d0a13e68cd46b4ec, license: CC-BY-3.0}
+    bitext: {revision: 430d1a89bd93bd1fa23c16f29dd53e73f0087443, license: CDLA-Sharing-1.0}
+    minilm: {revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41, license: Apache-2.0}
+
+# Интенты ABCD -> команда. flow/* означает весь раздел, точное имя важнее раздела.
+abcd:
+  account: [account_access/*, manage_account/manage_change_name, manage_account/manage_change_phone]
+  orders: [order_issue/status_quantity, order_issue/manage_create, order_issue/manage_cancel]
+  delivery: [shipping_issue/*, order_issue/status_delivery_time, order_issue/status_delivery_date, order_issue/manage_upgrade,
+             order_issue/manage_downgrade, manage_account/status_shipping_question, manage_account/manage_change_address,
+             storewide_query/pricing_3, storewide_query/pricing_4]
+  refunds: [product_defect/*, purchase_dispute/mistimed_billing_already_returned, storewide_query/policy_1]
+  billing: [subscription_inquiry/*, order_issue/status_mystery_fee, order_issue/status_payment_method,
+            manage_account/status_service_added, manage_account/status_service_removed, manage_account/status_credit_missing,
+            manage_account/manage_payment_method, purchase_dispute/mistimed_billing_never_bought,
+            troubleshoot_site/credit_card, storewide_query/policy_3, storewide_query/policy_4]
+  shop: [single_item_query/*, storewide_query/*, purchase_dispute/*, troubleshoot_site/*]
+abcd_exclude: [storewide_query/policy_2]   # внутри смешаны возвраты и подписка
+
+# Интенты Bitext -> команда.
+bitext:
+  orders: [cancel_order, change_order, place_order, check_cancellation_fee]
+  delivery: [track_order, delivery_options, delivery_period, change_shipping_address, set_up_shipping_address]
+  billing: [check_invoice, get_invoice, check_payment_methods, payment_issue]
+  refunds: [check_refund_policy, get_refund, track_refund]
+  account: [create_account, delete_account, edit_account, switch_account, recover_password, registration_problems, newsletter_subscription]
+  care: [complaint, review, contact_customer_service, contact_human_agent]
+
+# Темы CLINC, которые точно не относятся к магазину -> operator.
+clinc_operator: [oos, weather, time, date, timezone, recipe, cook_time, ingredients_list, ingredient_substitution, calories,
+  nutrition_info, food_last, meal_suggestion, restaurant_reviews, restaurant_reservation, restaurant_suggestion, traffic,
+  directions, distance, current_location, gas, gas_type, mpg, oil_change_how, oil_change_when, tire_change, tire_pressure,
+  jump_start, tell_joke, fun_fact, meaning_of_life, what_are_your_hobbies, do_you_have_pets, how_old_are_you,
+  where_are_you_from, who_made_you, flip_coin, roll_dice, play_music, next_song, what_song, update_playlist, alarm, timer,
+  reminder, calendar, schedule_meeting, translate, definition, spelling, calculator, measurement_conversion, book_flight,
+  book_hotel, car_rental, uber, flight_status, carry_on, lost_luggage, vaccines, travel_suggestion, international_visa,
+  plug_type, next_holiday, pto_request, pto_balance, payday, taxes, w2, greeting, goodbye, thank_you]
+
+models:
+  baseline: {words: none}
+  # Выбран по dev (pipeline.compare) и ручным фразам другого стиля (pipeline.compare_style).
+  hybrid: {words: none, word_ngrams: 2, char_ngrams: true, minilm: true, C: 10.0}
+  broken: {words: none, shuffle_labels: true}
+
+# Порог задан ДО обучения на новых данных. Обоснование в eval/README.md.
+gate:
+  min_abcd_macro_f1: 0.80
+  min_operator_recall: 0.90
+  min_case_accuracy: 0.80
+  min_invalid_rejected: 1.0
+# Порог уверенности подбирается на dev: наименьший, при котором среди автоматически
+# направленных обращений не меньше этой доли верных.
+target_routed_precision: 0.90

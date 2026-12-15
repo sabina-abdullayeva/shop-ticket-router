@@ -1,0 +1,35 @@
+{
+  "experiment": "support-router",
+  "registered_model": "support-router",
+  "version": 1,
+  "alias": "champion",
+  "run_id": "2fad6716b77346558af71840093593a4",
+  "metrics": {
+    "abcd_macro_f1": 0.9617219685728218,
+    "abcd_accuracy": 0.9696969696969697,
+    "operator_recall": 0.9619808306709265,
+    "care_recall": 1.0,
+    "routed_share": 0.998989898989899,
+    "routed_precision": 0.9706774519716885,
+    "case_accuracy": 0.9411764705882353,
+    "invalid_rejected": 1.0
+  },
+  "tags": {
+    "version": "hybrid",
+    "gate": "passed",
+    "gate_failures": "",
+    "git_commit": "not-in-git",
+    "code_sha256": "c20a0f999c8bb4fac6bd23bca818d0fa62d695b06a112567589f41fd3a4739dd",
+    "model_sha256": "4a085602519f9682323698be647b02075d261d28558ff4a7c87c061f56c63247",
+    "train_sha256": "b93b73f5e4dc99c9fc95aefeb5583d4cc55c0f33692d954a664ec1953fdcb111",
+    "test_sha256": "d5b99197f3f9c1c610938f0c83a7767bcbbb7bb020c8e14e32af645772cac917",
+    "eval_file": "eval_v2.csv",
+    "eval_sha256": "26c92d6e313e77cbf48f26e105a794f61360dd476631f337cea9f97743d84fed",
+    "minilm_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "python": "3.11.16",
+    "scikit_learn": "1.9.1",
+    "abcd_revision": "6b8700ce67c6b37b062dd7a60abc76d7ef832a97",
+    "clinc_oos_revision": "155b9c710419136e17307b80d0a13e68cd46b4ec",
+    "bitext_revision": "430d1a89bd93bd1fa23c16f29dd53e73f0087443"
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "version": "hybrid",
+  "eval_sha256": "26c92d6e313e77cbf48f26e105a794f61360dd476631f337cea9f97743d84fed",
+  "test_sha256": "d5b99197f3f9c1c610938f0c83a7767bcbbb7bb020c8e14e32af645772cac917",
+  "data_sha256": "b93b73f5e4dc99c9fc95aefeb5583d4cc55c0f33692d954a664ec1953fdcb111",
+  "operator_threshold": 0.2,
+  "abcd_macro_f1": 0.9617219685728218,
+  "abcd_accuracy": 0.9696969696969697,
+  "operator_recall": 0.9619808306709265,
+  "care_recall": 1.0,
+  "routed_share": 0.998989898989899,
+  "routed_precision": 0.9706774519716885,
+  "case_accuracy": 0.9411764705882353,
+  "invalid_rejected": 1.0,
+  "confusion": {
+    "account": {
+      "account": 108,
+      "billing": 0,
+      "delivery": 0,
+      "operator": 0,
+      "orders": 1,
+      "refunds": 1,
+      "shop": 1
+    },
+    "billing": {
+      "account": 0,
+      "billing": 199,
+      "delivery": 2,
+      "operator": 0,
+      "orders": 0,
+      "refunds": 1,
+      "shop": 1
+    },
+    "delivery": {
+      "account": 1,
+      "billing": 3,
+      "delivery": 165,
+      "operator": 0,
+      "orders": 2,
+      "refunds": 3,
+      "shop": 1
+    },
+    "orders": {
+      "account": 0,
+      "billing": 0,
+      "delivery": 0,
+      "operator": 0,
+      "orders": 41,
+      "refunds": 0,
+      "shop": 2
+    },
+    "refunds": {
+      "account": 0,
+      "billing": 0,
+      "delivery": 2,
+      "operator": 0,
+      "orders": 2,
+      "refunds": 118,
+      "shop": 0
+    },
+    "shop": {
+      "account": 1,
+      "billing": 1,
+      "delivery": 2,
+      "operator": 1,
+      "orders": 0,
+      "refunds": 2,
+      "shop": 329
+    }
+  },
+  "cases": [
+    {
+      "id": "f01",
+      "kind": "normal",
+      "text": "Two pairs of gloves show up on my order but I only wanted a single pair",
+      "expected": "orders",
+      "actual": "orders",
+      "suggested": "orders",
+      "confidence": 0.9241,
+      "correct": true
+    },
+    {
+      "id": "f02",
+      "kind": "normal",
+      "text": "Please call off the purchase I made an hour ago",
+      "expected": "orders",
+      "actual": "orders",
+      "suggested": "orders",
+      "confidence": 0.4194,
+      "correct": true
+    },
+    {
+      "id": "f03",
+      "kind": "normal",
+      "text": "The tracking page has not updated since Thursday",
+      "expected": "delivery",
+      "actual": "delivery",
+      "suggested": "delivery",
+      "confidence": 0.6783,
+      "correct": true
+    },
+    {
+      "id": "f04",
+      "kind": "normal",
+      "text": "Can you send it by next-day courier instead of standard?",
+      "expected": "delivery",
+      "actual": "delivery",
+      "suggested": "delivery",
+      "confidence": 0.7651,
+      "correct": true
+    },
+    {
+      "id": "f05",
+      "kind": "normal",
+      "text": "There's an extra $15 on my statement I don't recognise",
+      "expected": "billing",
+      "actual": "billing",
+      "suggested": "billing",
+      "confidence": 0.4828,
+      "correct": true
+    },
+    {
+      "id": "f06",
+      "kind": "normal",
+      "text": "When is my next subscription payment due?",
+      "expected": "billing",
+      "actual": "billing",
+      "suggested": "billing",
+      "confidence": 0.9999,
+      "correct": true
+    },
+    {
+      "id": "f07",
+      "kind": "normal",
+      "text": "The sweater has a stain on it, I'd like to send it back",
+      "expected": "refunds",
+      "actual": "refunds",
+      "suggested": "refunds",
+      "confidence": 0.9914,
+      "correct": true
+    },
+    {
+      "id": "f08",
+      "kind": "normal",
+      "text": "Has my refund been processed yet?",
+      "expected": "refunds",
+      "actual": "refunds",
+      "suggested": "refunds",
+      "confidence": 0.9982,
+      "correct": true
+    },
+    {
+      "id": "f09",
+      "kind": "normal",
+      "text": "I can't remember which username I signed up with",
+      "expected": "account",
+      "actual": "account",
+      "suggested": "account",
+      "confidence": 0.9997,
+      "correct": true
+    },
+    {
+      "id": "f10",
+      "kind": "normal",
+      "text": "I got a new phone and the two-step code goes to the old number",
+      "expected": "account",
+      "actual": "account",
+      "suggested": "account",
+      "confidence": 0.9786,
+      "correct": true
+    },
+    {
+      "id": "f11",
+      "kind": "normal",
+      "text": "Does this coat come in dark green?",
+      "expected": "shop",
+      "actual": "shop",
+      "suggested": "shop",
+      "confidence": 0.5627,
+      "correct": true
+    },
+    {
+      "id": "f12",
+      "kind": "normal",
+      "text": "My promo code says invalid even though it is from today's email",
+      "expected": "shop",
+      "actual": "shop",
+      "suggested": "shop",
+      "confidence": 0.9734,
+      "correct": true
+    },
+    {
+      "id": "f13",
+      "kind": "normal",
+      "text": "I want to make a formal complaint about your staff",
+      "expected": "care",
+      "actual": "care",
+      "suggested": "care",
+      "confidence": 0.9883,
+      "correct": true
+    },
+    {
+      "id": "f14",
+      "kind": "normal",
+      "text": "Stop with the bot, connect me to a human",
+      "expected": "care",
+      "actual": "care",
+      "suggested": "care",
+      "confidence": 0.5848,
+      "correct": true
+    },
+    {
+      "id": "f15",
+      "kind": "border",
+      "text": "pakage never came n its been 2 wks!!",
+      "expected": "delivery",
+      "actual": "operator",
+      "suggested": "operator",
+      "confidence": 0.5349,
+      "correct": false
+    },
+    {
+      "id": "f16",
+      "kind": "border",
+      "text": "Who is going to win the election?",
+      "expected": "operator",
+      "actual": "operator",
+      "suggested": "operator",
+      "confidence": 0.9841,
+      "correct": true
+    },
+    {
+      "id": "f17",
+      "kind": "border",
+      "text": "Write a short story about a dragon",
+      "expected": "operator",
+      "actual": "operator",
+      "suggested": "operator",
+      "confidence": 0.9079,
+      "correct": true
+    },
+    {
+      "id": "f18",
+      "kind": "invalid",
+      "text": "",
+      "expected": "reject",
+      "actual": "reject",
+      "suggested": null,
+      "confidence": null,
+      "correct": true
+    },
+    {
+      "id": "f19",
+      "kind": "invalid",
+      "text": "     ",
+      "expected": "reject",
+      "actual": "reject",
+      "suggested": null,
+      "confidence": null,
+      "correct": true
+    },
+    {
+      "id": "f20",
+      "kind": "invalid",
+      "text": "<TOO_LONG>",
+      "expected": "reject",
+      "actual": "reject",
+      "suggested": null,
+      "confidence": null,
+      "correct": true
+    }
+  ]
+}

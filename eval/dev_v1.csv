@@ -1,0 +1,49 @@
+id,text,expected
+d01,"Can I still add a pair of socks to what I bought this morning?",orders
+d02,"I ordered the wrong size by mistake, can you swap it before it goes out?",orders
+d03,"Stop my purchase, I found it cheaper elsewhere",orders
+d04,"Is there a penalty if I back out of the purchase?",orders
+d05,"The site won't let me put the item in my cart and finish buying",orders
+d06,"I want to get the green sofa, what are the steps?",orders
+d07,"Remove one of the three items from my order",orders
+d08,"Tracking has said in transit for a week",delivery
+d09,"Can the courier leave it with my neighbour?",delivery
+d10,"Is express shipping available for the weekend?",delivery
+d11,"I typed the wrong street number for my shipment",delivery
+d12,"When will my stuff arrive?",delivery
+d13,"Do you send packages to small islands?",delivery
+d14,"The driver says he delivered it but there is nothing at my door",delivery
+d15,"Can I pay with PayPal or only by card?",billing
+d16,"The total on my invoice looks wrong",billing
+d17,"Payment keeps failing with an error",billing
+d18,"Where can I download last month's invoice?",billing
+d19,"Do you accept Apple Pay?",billing
+d20,"My bank says the transaction was blocked",billing
+d21,"I need a VAT receipt for my company",billing
+d22,"The mug came broken, how do I get reimbursed?",refunds
+d23,"How many days do I have to return something and get paid back?",refunds
+d24,"You promised me a refund last week, any news?",refunds
+d25,"I sent the dress back, when do I see the cash?",refunds
+d26,"Are sale items refundable?",refunds
+d27,"I'd like a reimbursement for the headphones",refunds
+d28,"What is the status of my rebate for the returned chair?",refunds
+d29,"How do I change the email on my profile?",account
+d30,"Sign up page gives me an error",account
+d31,"Stop sending me your weekly emails",account
+d32,"I want to upgrade to a premium membership",account
+d33,"The reset link never shows up in my inbox",account
+d34,"Can I have two logins for the same household?",account
+d35,"Close my account for good",account
+d36,"The assistant in your shop was wonderful, where can I say so?",care
+d37,"What are your phone hours?",care
+d38,"This is the worst service I have ever had",care
+d39,"Let me speak with a manager",care
+d40,"How can I leave feedback about a product?",care
+d41,"Is there a number I can call?",care
+d42,"I am very unhappy with how I was treated",care
+d43,"Who won the football match last night?",operator
+d44,"Translate good morning into Spanish",operator
+d45,"What is the capital of Australia?",operator
+d46,"Give me a recipe for pancakes",operator
+d47,"Tell me a joke about cats",operator
+d48,"asdf qwerty zxcv",operator

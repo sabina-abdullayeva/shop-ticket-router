@@ -1,0 +1,190 @@
+{
+  "version": "candidate",
+  "eval_sha256": "8330982dfebeacf8730a4ed7f4f270d1429d2c442bfad94ab6d9676d0ea13016",
+  "data_sha256": "c142f2eca3ae0f6c0424a67670e394f98afc0a59929f1c887d0db096386f5fb9",
+  "accuracy": 0.7647058823529411,
+  "invalid_rejected": 1.0,
+  "test_macro_f1": 0.9987386732575464,
+  "cases": [
+    {
+      "id": "e01",
+      "kind": "normal",
+      "text": "Please take the blue jacket out of my basket purchase, I no longer want it",
+      "expected": "orders",
+      "actual": "orders",
+      "confidence": 0.6709,
+      "correct": true
+    },
+    {
+      "id": "e02",
+      "kind": "normal",
+      "text": "I'd like to buy two of these lamps, how do I check out?",
+      "expected": "orders",
+      "actual": "orders",
+      "confidence": 0.5381,
+      "correct": true
+    },
+    {
+      "id": "e03",
+      "kind": "normal",
+      "text": "My parcel was supposed to be here on Monday, where is it?",
+      "expected": "delivery",
+      "actual": "operator",
+      "confidence": 0.3788,
+      "correct": false
+    },
+    {
+      "id": "e04",
+      "kind": "normal",
+      "text": "Do you ship to Norway and how long does it take?",
+      "expected": "delivery",
+      "actual": "delivery",
+      "confidence": 0.8453,
+      "correct": true
+    },
+    {
+      "id": "e05",
+      "kind": "normal",
+      "text": "My card was declined twice at checkout",
+      "expected": "billing",
+      "actual": "operator",
+      "confidence": 0.4684,
+      "correct": false
+    },
+    {
+      "id": "e06",
+      "kind": "normal",
+      "text": "I need a copy of the bill for my accountant",
+      "expected": "billing",
+      "actual": "account",
+      "confidence": 0.628,
+      "correct": false
+    },
+    {
+      "id": "e07",
+      "kind": "normal",
+      "text": "The shoes don't fit, I want my money back",
+      "expected": "refunds",
+      "actual": "refunds",
+      "confidence": 0.9671,
+      "correct": true
+    },
+    {
+      "id": "e08",
+      "kind": "normal",
+      "text": "It's been ten days and the refund still hasn't reached my bank",
+      "expected": "refunds",
+      "actual": "refunds",
+      "confidence": 0.9053,
+      "correct": true
+    },
+    {
+      "id": "e09",
+      "kind": "normal",
+      "text": "I forgot my password and can't log in",
+      "expected": "account",
+      "actual": "account",
+      "confidence": 0.9042,
+      "correct": true
+    },
+    {
+      "id": "e10",
+      "kind": "normal",
+      "text": "Please remove my profile and all my data from the site",
+      "expected": "account",
+      "actual": "account",
+      "confidence": 0.9818,
+      "correct": true
+    },
+    {
+      "id": "e11",
+      "kind": "normal",
+      "text": "Your courier was rude and I want to file a complaint",
+      "expected": "care",
+      "actual": "care",
+      "confidence": 0.9916,
+      "correct": true
+    },
+    {
+      "id": "e12",
+      "kind": "normal",
+      "text": "Can I talk to a real person please?",
+      "expected": "care",
+      "actual": "care",
+      "confidence": 0.9971,
+      "correct": true
+    },
+    {
+      "id": "e13",
+      "kind": "border",
+      "text": "I was charged twice for one order, give me the extra money back",
+      "expected": "refunds",
+      "actual": "refunds",
+      "confidence": 0.5514,
+      "correct": true
+    },
+    {
+      "id": "e14",
+      "kind": "border",
+      "text": "I moved house, send my order to the new address",
+      "expected": "delivery",
+      "actual": "delivery",
+      "confidence": 0.9993,
+      "correct": true
+    },
+    {
+      "id": "e15",
+      "kind": "border",
+      "text": "wher is my ordr???",
+      "expected": "delivery",
+      "actual": "delivery",
+      "confidence": 0.7743,
+      "correct": true
+    },
+    {
+      "id": "e16",
+      "kind": "border",
+      "text": "What will the weather be like tomorrow?",
+      "expected": "operator",
+      "actual": "operator",
+      "confidence": 0.3174,
+      "correct": true
+    },
+    {
+      "id": "e17",
+      "kind": "border",
+      "text": "Write me a poem about the sea",
+      "expected": "operator",
+      "actual": "care",
+      "confidence": 0.6366,
+      "correct": false
+    },
+    {
+      "id": "e18",
+      "kind": "invalid",
+      "text": "",
+      "expected": "reject",
+      "actual": "reject",
+      "confidence": null,
+      "correct": true
+    },
+    {
+      "id": "e19",
+      "kind": "invalid",
+      "text": "     ",
+      "expected": "reject",
+      "actual": "reject",
+      "confidence": null,
+      "correct": true
+    },
+    {
+      "id": "e20",
+      "kind": "invalid",
+      "text": "<TOO_LONG>",
+      "expected": "reject",
+      "actual": "reject",
+      "confidence": null,
+      "correct": true
+    }
+  ]
+}

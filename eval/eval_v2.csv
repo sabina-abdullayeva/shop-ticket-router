@@ -1,0 +1,21 @@
+id,kind,text,expected
+f01,normal,"Two pairs of gloves show up on my order but I only wanted a single pair",orders
+f02,normal,"Please call off the purchase I made an hour ago",orders
+f03,normal,"The tracking page has not updated since Thursday",delivery
+f04,normal,"Can you send it by next-day courier instead of standard?",delivery
+f05,normal,"There's an extra $15 on my statement I don't recognise",billing
+f06,normal,"When is my next subscription payment due?",billing
+f07,normal,"The sweater has a stain on it, I'd like to send it back",refunds
+f08,normal,"Has my refund been processed yet?",refunds
+f09,normal,"I can't remember which username I signed up with",account
+f10,normal,"I got a new phone and the two-step code goes to the old number",account
+f11,normal,"Does this coat come in dark green?",shop
+f12,normal,"My promo code says invalid even though it is from today's email",shop
+f13,normal,"I want to make a formal complaint about your staff",care
+f14,normal,"Stop with the bot, connect me to a human",care
+f15,border,"pakage never came n its been 2 wks!!",delivery
+f16,border,"Who is going to win the election?",operator
+f17,border,"Write a short story about a dragon",operator
+f18,invalid,"",reject
+f19,invalid,"     ",reject
+f20,invalid,"<TOO_LONG>",reject

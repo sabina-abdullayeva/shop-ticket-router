@@ -1,0 +1,32 @@
+# Единый источник настроек: категории, версии моделей, порог выпуска.
+data:
+  source: bitext/Bitext-customer-support-llm-chatbot-training-dataset
+  revision: 430d1a89bd93bd1fa23c16f29dd53e73f0087443
+  license: CDLA-Sharing-1.0
+  size_bytes: 19202474
+  seed: 42
+  test_size: 0.2
+
+# 27 интентов Bitext сведены к 6 командам поддержки магазина.
+teams:
+  orders: [cancel_order, change_order, place_order, check_cancellation_fee]
+  delivery: [track_order, delivery_options, delivery_period, change_shipping_address, set_up_shipping_address]
+  billing: [check_invoice, get_invoice, check_payment_methods, payment_issue]
+  refunds: [check_refund_policy, get_refund, track_refund]
+  account: [create_account, delete_account, edit_account, switch_account, recover_password, registration_problems, newsletter_subscription]
+  care: [complaint, review, contact_customer_service, contact_human_agent]
+
+# Если уверенность ниже порога, обращение уходит оператору. Версия может задать свой порог.
+operator_threshold: 0.5
+
+models:
+  baseline: {char_ngrams: false, C: 1.0, shuffle_labels: false}
+  candidate: {char_ngrams: true, C: 5.0, shuffle_labels: false}
+  # Выбран по dev_v1 (pipeline.compare), eval_v1 при выборе не использовался.
+  candidate_v2: {words: stem_no_stop, char_ngrams: true, C: 5.0, operator_threshold: 0.35, shuffle_labels: false}
+  broken: {char_ngrams: false, C: 1.0, shuffle_labels: true}   # пример для блокировки
+
+# Порог задан ДО первого обучения. Обоснование в eval/README.md.
+gate:
+  min_accuracy: 0.80
+  min_invalid_rejected: 1.0

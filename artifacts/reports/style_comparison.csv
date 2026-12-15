@@ -1,0 +1,7 @@
+features,correct,total,accuracy
+words,26,48,0.542
+words+bi+char,25,48,0.521
+stem+bi+char,27,48,0.562
+minilm,31,48,0.646
+words+bi+char+minilm C=1,38,48,0.792
+words+bi+char+minilm C=10,38,48,0.792

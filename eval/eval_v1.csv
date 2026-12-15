@@ -1,0 +1,21 @@
+id,kind,text,expected
+e01,normal,"Please take the blue jacket out of my basket purchase, I no longer want it",orders
+e02,normal,"I'd like to buy two of these lamps, how do I check out?",orders
+e03,normal,"My parcel was supposed to be here on Monday, where is it?",delivery
+e04,normal,"Do you ship to Norway and how long does it take?",delivery
+e05,normal,"My card was declined twice at checkout",billing
+e06,normal,"I need a copy of the bill for my accountant",billing
+e07,normal,"The shoes don't fit, I want my money back",refunds
+e08,normal,"It's been ten days and the refund still hasn't reached my bank",refunds
+e09,normal,"I forgot my password and can't log in",account
+e10,normal,"Please remove my profile and all my data from the site",account
+e11,normal,"Your courier was rude and I want to file a complaint",care
+e12,normal,"Can I talk to a real person please?",care
+e13,border,"I was charged twice for one order, give me the extra money back",refunds
+e14,border,"I moved house, send my order to the new address",delivery
+e15,border,"wher is my ordr???",delivery
+e16,border,"What will the weather be like tomorrow?",operator
+e17,border,"Write me a poem about the sea",operator
+e18,invalid,"",reject
+e19,invalid,"     ",reject
+e20,invalid,"<TOO_LONG>",reject

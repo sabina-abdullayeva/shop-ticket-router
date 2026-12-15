@@ -41,9 +41,51 @@ sh download.sh
 .venv/bin/python -m pipeline.steps train --version hybrid
 .venv/bin/python -m pipeline.steps evaluate --version hybrid
 .venv/bin/python -m pipeline.steps validate --version hybrid
+.venv/bin/python -m pipeline.steps publish --version hybrid
 ```
 
-Версии: `baseline`, `hybrid`, `broken`. Сначала посчитайте `baseline`, с ним сравнивается gate. Если версия заблокирована, `validate` завершается с кодом 1.
+Версии: `baseline`, `hybrid`, `broken`. Сначала выполните `train` и `evaluate` для `baseline`, с ним сравнивается gate. Если версия заблокирована, `validate` завершается с кодом 1.
+
+| Шаг | Вход | Выход |
+|---|---|---|
+| `prepare` | `data/raw` | `data/processed/{train,dev,test}.csv` |
+| `train` | `data/processed`, `params.yaml` | `artifacts/models/<версия>.joblib` |
+| `evaluate` | модель, test, `eval/eval_v2.csv` | `artifacts/reports/<версия>.json` |
+| `validate` | отчёт и пороги | код 0 или 1 |
+| `publish` | модель и отчёт | `artifacts/published/releases/<id>/`, ссылка `current` |
+
+`publish` сам перепроверяет gate и сверяет хеш модели с отчётом, поэтому выпустить непроверенный файл нельзя. Повтор с той же моделью ничего не меняет. При выпуске новой модели прежняя остаётся по ссылке `previous`.
+
+Повторное обучение даёт те же предсказания, но другой хеш файла: порядок записи внутри joblib меняется от запуска к запуску.
+
+## Airflow
+
+Airflow стоит в отдельном окружении, чтобы не менять зависимости проекта:
+
+```bash
+uv venv --python 3.11 .venv-airflow
+uv pip install --python .venv-airflow/bin/python "apache-airflow==3.4.1" --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.11.txt"
+sh airflow.sh standalone
+```
+
+DAG `ticket_router_release`: `prepare → evaluate → validate → publish`, запуск вручную. Обучение в DAG не входит: сначала обучите версии командой `train` и оцените `baseline`.
+
+Интерфейс: http://127.0.0.1:8080 → `ticket_router_release` → Trigger, версия выбирается в поле `version`. То же из второго терминала:
+
+```bash
+sh airflow.sh dags unpause ticket_router_release
+sh airflow.sh dags trigger ticket_router_release -c '{"version": "hybrid"}'
+```
+
+| Запуск | Версия | validate | publish | Итог |
+|---|---|---|---|---|
+| `demo-1-success` | hybrid | success | success | выпущен `hybrid-4a085602519f` |
+| `demo-2-blocked` | broken | **failed** | upstream_failed | выпуск не изменился |
+| `demo-3-repeat` | hybrid | success | success | «уже выпущен, изменений нет» |
+
+Подробности запусков: `artifacts/airflow_runs.json`, скриншоты: `artifacts/screenshots/`. Остальные шаги при сбое повторяются один раз, `validate` не повторяется: решение gate от этого не изменится.
+
+Вход без пароля включён только для локальной работы, сервер слушает `127.0.0.1`. Если порт занят, задайте `AIRFLOW_PORT`.
 
 ## MLflow
 
@@ -69,6 +111,8 @@ sh download.sh
 Сводка выпуска с run ID: `artifacts/mlflow_release.json`.
 
 ## Сервис и тесты
+
+Сервис отдаёт выпущенную модель `artifacts/published/current`, поэтому сначала выполните `publish`.
 
 ```bash
 .venv/bin/python -m uvicorn app.main:app
@@ -111,6 +155,6 @@ sh download.sh
 
 - [x] Данные, модель, gate, API, тесты
 - [x] MLflow: runs, Registry, трассы
-- [ ] Шаг publish и Airflow DAG
+- [x] Шаг publish и Airflow DAG
 - [ ] Dockerfile, smoke-test, CI
 - [ ] Сводка мониторинга, откат, `project_passport.md`

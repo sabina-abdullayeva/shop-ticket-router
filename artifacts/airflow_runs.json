@@ -1,0 +1,94 @@
+{
+  "dag_id": "ticket_router_release",
+  "airflow": "3.4.1",
+  "dependencies": {
+    "evaluate": [
+      "validate"
+    ],
+    "prepare": [
+      "evaluate"
+    ],
+    "publish": [],
+    "validate": [
+      "publish"
+    ]
+  },
+  "runs": [
+    {
+      "run_id": "demo-1-success",
+      "model_version": "hybrid",
+      "state": "success",
+      "start": "2026-12-15T19:11:40.033146Z",
+      "end": "2026-12-15T19:12:20.219539Z",
+      "tasks": {
+        "prepare": "success",
+        "evaluate": "success",
+        "validate": "success",
+        "publish": "success"
+      },
+      "log": [
+        "GATE: PASSED",
+        "PUBLISH: выпущен hybrid-4a085602519f"
+      ]
+    },
+    {
+      "run_id": "demo-2-blocked",
+      "model_version": "broken",
+      "state": "failed",
+      "start": "2026-12-15T19:12:25.031524Z",
+      "end": "2026-12-15T19:12:48.354496Z",
+      "tasks": {
+        "prepare": "success",
+        "evaluate": "success",
+        "validate": "failed",
+        "publish": "upstream_failed"
+      },
+      "log": [
+        "GATE: BLOCKED: abcd_macro_f1 0.145 < 0.8; case_accuracy 0.118 < 0.8; abcd_macro_f1 хуже baseline (0.942)"
+      ]
+    },
+    {
+      "run_id": "demo-3-repeat",
+      "model_version": "hybrid",
+      "state": "success",
+      "start": "2026-12-15T19:12:54.379721Z",
+      "end": "2026-12-15T19:13:31.501325Z",
+      "tasks": {
+        "prepare": "success",
+        "evaluate": "success",
+        "validate": "success",
+        "publish": "success"
+      },
+      "log": [
+        "GATE: PASSED",
+        "PUBLISH: hybrid-4a085602519f уже выпущен, изменений нет"
+      ]
+    }
+  ],
+  "release": {
+    "release_id": "hybrid-4a085602519f",
+    "version": "hybrid",
+    "published_at": "2026-12-15T19:12:19.636106+00:00",
+    "gate": {
+      "min_abcd_macro_f1": 0.8,
+      "min_operator_recall": 0.9,
+      "min_case_accuracy": 0.8,
+      "min_invalid_rejected": 1.0
+    },
+    "metrics": {
+      "abcd_macro_f1": 0.9617219685728218,
+      "operator_recall": 0.9619808306709265,
+      "case_accuracy": 0.9411764705882353,
+      "invalid_rejected": 1.0
+    },
+    "model_sha256": "4a085602519f9682323698be647b02075d261d28558ff4a7c87c061f56c63247",
+    "data_sha256": "b93b73f5e4dc99c9fc95aefeb5583d4cc55c0f33692d954a664ec1953fdcb111",
+    "test_sha256": "d5b99197f3f9c1c610938f0c83a7767bcbbb7bb020c8e14e32af645772cac917",
+    "eval_sha256": "26c92d6e313e77cbf48f26e105a794f61360dd476631f337cea9f97743d84fed"
+  },
+  "mlflow": {
+    "run_id": "c26a14c44f224bbaa317f6c6e3bd69f0",
+    "registered_version": 1,
+    "same_model_file": true
+  }
+}

@@ -1,4 +1,6 @@
 .venv/
+.venv-airflow/
+.airflow/
 .env
 __pycache__/
 .pytest_cache/
@@ -7,5 +9,6 @@ data/raw/
 data/processed/
 data/minilm/
 artifacts/models/
+artifacts/published/
 mlruns/
 mlflow.db

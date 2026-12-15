@@ -1,8 +1,11 @@
-"""Шаги pipeline: python -m pipeline.steps {prepare,train,evaluate,validate}"""
+"""Шаги pipeline: python -m pipeline.steps {prepare,train,evaluate,validate,publish}"""
 import argparse
 import hashlib
 import json
+import os
+import shutil
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
@@ -64,7 +67,12 @@ def train(params: dict, version: str, data: Path, models: Path) -> None:
 
 
 def evaluate(version: str, data: Path, models: Path, reports: Path, eval_path: Path = EVAL) -> dict:
-    bundle = joblib.load(models / f"{version}.joblib")
+    model_path = models / f"{version}.joblib"
+    if not model_path.exists():
+        sys.exit(f"Нет модели {model_path}. Запустите: python -m pipeline.steps train --version {version}")
+    bundle = joblib.load(model_path)
+    if bundle["data_sha256"] != sha256(data / "train.csv"):
+        sys.exit("Модель обучена на других данных. Повторите train")
     rows = []
     for case in pd.read_csv(eval_path, keep_default_na=False).to_dict("records"):
         text = "x" * (MAX_CHARS + 1) if case["text"] == "<TOO_LONG>" else case["text"]
@@ -80,7 +88,7 @@ def evaluate(version: str, data: Path, models: Path, reports: Path, eval_path: P
     top, conf = top_predictions(bundle["pipeline"], test["text"])
     abcd = (test["source"] == "abcd").to_numpy()
     report = {
-        "version": version, "eval_sha256": sha256(eval_path), "test_sha256": sha256(data / "test.csv"),
+        "version": version, "model_sha256": sha256(model_path), "eval_sha256": sha256(eval_path), "test_sha256": sha256(data / "test.csv"),
         "data_sha256": bundle["data_sha256"], "operator_threshold": bundle["operator_threshold"],
         **routing_metrics(test, top, conf, bundle["operator_threshold"]),
         "case_accuracy": sum(valid) / len(valid), "invalid_rejected": sum(invalid) / len(invalid),
@@ -106,9 +114,62 @@ def gate_failures(report: dict, gate: dict, baseline: dict | None = None) -> lis
     return failures
 
 
+def check_gate(version: str, gate: dict, reports: Path) -> tuple[dict, list[str]]:
+    """Читает отчёт версии и сравнивает её с порогами и baseline."""
+    path, base = reports / f"{version}.json", reports / "baseline.json"
+    if not path.exists():
+        sys.exit(f"Нет отчёта {path}. Сначала запустите evaluate")
+    report = json.loads(path.read_text(encoding="utf-8"))
+    baseline = json.loads(base.read_text(encoding="utf-8")) if version != "baseline" and base.exists() else None
+    return report, gate_failures(report, gate, baseline)
+
+
+def switch_link(link: Path, target: str) -> None:
+    """Меняет ссылку атомарно: сервис видит либо старую версию, либо новую."""
+    tmp = link.with_name(link.name + ".tmp")
+    tmp.unlink(missing_ok=True)
+    tmp.symlink_to(target)
+    os.replace(tmp, link)
+
+
+def publish(version: str, gate: dict, models: Path, reports: Path, out: Path) -> str:
+    """Выпускает модель в out/releases/<id> и переключает out/current. Повтор ничего не меняет."""
+    report, failures = check_gate(version, gate, reports)  # не полагаемся на то, что validate уже запускали
+    if failures:
+        sys.exit("Публикация запрещена, gate не пройден: " + "; ".join(failures))
+    model_path = models / f"{version}.joblib"
+    digest = sha256(model_path)
+    if report.get("model_sha256") != digest:
+        sys.exit("Оценивали другой файл модели. Повторите evaluate")
+    release_id = f"{version}-{digest[:12]}"
+    target, current = out / "releases" / release_id, out / "current"
+    if not target.exists():
+        tmp = target.with_name(target.name + ".tmp")
+        shutil.rmtree(tmp, ignore_errors=True)  # остаток прерванного запуска
+        tmp.mkdir(parents=True)
+        shutil.copyfile(model_path, tmp / "model.joblib")
+        write_json(tmp / "release.json", {
+            "release_id": release_id, "version": version, "published_at": datetime.now(timezone.utc).isoformat(),
+            "gate": gate, "metrics": {m: report[m] for m in CHECKS},
+            **{k: report[k] for k in ("model_sha256", "data_sha256", "test_sha256", "eval_sha256")}})
+        tmp.rename(target)
+    elif sha256(target / "model.joblib") != digest:
+        sys.exit(f"Файл выпуска {release_id} повреждён")
+    link = f"releases/{release_id}"
+    active = os.readlink(current) if current.is_symlink() else None
+    if active == link:
+        print(f"PUBLISH: {release_id} уже выпущен, изменений нет")
+        return release_id
+    if active:
+        switch_link(out / "previous", active)
+    switch_link(current, link)
+    print(f"PUBLISH: выпущен {release_id}")
+    return release_id
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("step", choices=["prepare", "train", "evaluate", "validate"])
+    parser.add_argument("step", choices=["prepare", "train", "evaluate", "validate", "publish"])
     parser.add_argument("--version", default="hybrid")
     args = parser.parse_args()
     params = load_params()
@@ -120,11 +181,10 @@ def main() -> None:
     elif args.step == "evaluate":
         r = evaluate(args.version, data, models, reports)
         print(args.version, {k: round(v, 3) for k, v in r.items() if isinstance(v, float)})
+    elif args.step == "publish":
+        publish(args.version, params["gate"], models, reports, ROOT / "artifacts/published")
     else:
-        report = json.loads((reports / f"{args.version}.json").read_text(encoding="utf-8"))
-        base = reports / "baseline.json"
-        baseline = json.loads(base.read_text(encoding="utf-8")) if args.version != "baseline" and base.exists() else None
-        failures = gate_failures(report, params["gate"], baseline)
+        _, failures = check_gate(args.version, params["gate"], reports)
         print("GATE: " + ("BLOCKED: " + "; ".join(failures) if failures else "PASSED"))
         sys.exit(1 if failures else 0)
 

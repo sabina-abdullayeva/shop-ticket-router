@@ -13,7 +13,7 @@ from app.model import InvalidText, predict
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("shop_ticket_router")
-app = FastAPI(title="Support router")
+app = FastAPI(title="Shop Ticket Router")
 
 
 class PredictRequest(BaseModel):
@@ -30,7 +30,7 @@ class PredictResponse(BaseModel):
 
 @lru_cache
 def load_bundle() -> dict:
-    return joblib.load(os.getenv("MODEL_PATH", "artifacts/models/hybrid.joblib"))
+    return joblib.load(os.getenv("MODEL_PATH", "artifacts/published/current/model.joblib"))
 
 
 def get_bundle() -> dict:

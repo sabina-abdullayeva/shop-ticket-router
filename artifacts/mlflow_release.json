@@ -1,9 +1,9 @@
 {
-  "experiment": "support-router",
-  "registered_model": "support-router",
+  "experiment": "shop-ticket-router",
+  "registered_model": "shop-ticket-router",
   "version": 1,
   "alias": "champion",
-  "run_id": "2fad6716b77346558af71840093593a4",
+  "run_id": "c26a14c44f224bbaa317f6c6e3bd69f0",
   "metrics": {
     "abcd_macro_f1": 0.9617219685728218,
     "abcd_accuracy": 0.9696969696969697,
@@ -18,8 +18,8 @@
     "version": "hybrid",
     "gate": "passed",
     "gate_failures": "",
-    "git_commit": "not-in-git",
-    "code_sha256": "c20a0f999c8bb4fac6bd23bca818d0fa62d695b06a112567589f41fd3a4739dd",
+    "git_commit": "e3642ae117abfd5ed850f4b64024f8901097428b",
+    "code_sha256": "c1b22c65fd2b1a2ea995f8def1a3bf8ecffe2e92bf8df2707d301c505a20ad3f",
     "model_sha256": "4a085602519f9682323698be647b02075d261d28558ff4a7c87c061f56c63247",
     "train_sha256": "b93b73f5e4dc99c9fc95aefeb5583d4cc55c0f33692d954a664ec1953fdcb111",
     "test_sha256": "d5b99197f3f9c1c610938f0c83a7767bcbbb7bb020c8e14e32af645772cac917",

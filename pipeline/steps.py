@@ -1,4 +1,4 @@
-"""Шаги pipeline: python -m pipeline.steps {prepare,train,evaluate,validate,publish}"""
+"""Шаги pipeline: python -m pipeline.steps {prepare,train,evaluate,validate,publish,rollback}"""
 import argparse
 import hashlib
 import json
@@ -167,9 +167,24 @@ def publish(version: str, gate: dict, models: Path, reports: Path, out: Path) ->
     return release_id
 
 
+def rollback(out: Path) -> str:
+    """Меняет местами current и previous. Повторный вызов возвращает всё обратно."""
+    current, previous = out / "current", out / "previous"
+    if not previous.is_symlink():
+        sys.exit("Предыдущего выпуска нет, откатываться некуда")
+    release = json.loads((previous / "release.json").read_text(encoding="utf-8"))
+    if sha256(previous / "model.joblib") != release["model_sha256"]:
+        sys.exit(f"Файл выпуска {release['release_id']} повреждён")
+    old, new = os.readlink(current), os.readlink(previous)
+    switch_link(current, new)
+    switch_link(previous, old)
+    print(f"ROLLBACK: {Path(old).name} -> {Path(new).name}")
+    return release["release_id"]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("step", choices=["prepare", "train", "evaluate", "validate", "publish"])
+    parser.add_argument("step", choices=["prepare", "train", "evaluate", "validate", "publish", "rollback"])
     parser.add_argument("--version", default="hybrid")
     args = parser.parse_args()
     params = load_params()
@@ -183,6 +198,8 @@ def main() -> None:
         print(args.version, {k: round(v, 3) for k, v in r.items() if isinstance(v, float)})
     elif args.step == "publish":
         publish(args.version, params["gate"], models, reports, ROOT / "artifacts/published")
+    elif args.step == "rollback":
+        rollback(ROOT / "artifacts/published")
     else:
         _, failures = check_gate(args.version, params["gate"], reports)
         print("GATE: " + ("BLOCKED: " + "; ".join(failures) if failures else "PASSED"))

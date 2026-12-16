@@ -1,0 +1,274 @@
+{
+  "version": "light",
+  "model_sha256": "35d47bf4f60b0dca1b64ad682a8f0139eec8d25f1b323728522fa8520b3c0d4b",
+  "eval_sha256": "26c92d6e313e77cbf48f26e105a794f61360dd476631f337cea9f97743d84fed",
+  "test_sha256": "d5b99197f3f9c1c610938f0c83a7767bcbbb7bb020c8e14e32af645772cac917",
+  "data_sha256": "b93b73f5e4dc99c9fc95aefeb5583d4cc55c0f33692d954a664ec1953fdcb111",
+  "operator_threshold": 0.2,
+  "abcd_macro_f1": 0.9551709298908168,
+  "abcd_accuracy": 0.9666666666666667,
+  "operator_recall": 0.9645367412140575,
+  "care_recall": 1.0,
+  "routed_share": 0.996969696969697,
+  "routed_precision": 0.9696048632218845,
+  "case_accuracy": 0.6470588235294118,
+  "invalid_rejected": 1.0,
+  "confusion": {
+    "account": {
+      "account": 107,
+      "billing": 0,
+      "delivery": 0,
+      "operator": 1,
+      "orders": 1,
+      "refunds": 1,
+      "shop": 1
+    },
+    "billing": {
+      "account": 0,
+      "billing": 198,
+      "delivery": 1,
+      "operator": 0,
+      "orders": 1,
+      "refunds": 1,
+      "shop": 2
+    },
+    "delivery": {
+      "account": 1,
+      "billing": 2,
+      "delivery": 165,
+      "operator": 1,
+      "orders": 3,
+      "refunds": 1,
+      "shop": 2
+    },
+    "orders": {
+      "account": 0,
+      "billing": 0,
+      "delivery": 0,
+      "operator": 0,
+      "orders": 39,
+      "refunds": 0,
+      "shop": 4
+    },
+    "refunds": {
+      "account": 0,
+      "billing": 0,
+      "delivery": 1,
+      "operator": 0,
+      "orders": 2,
+      "refunds": 118,
+      "shop": 1
+    },
+    "shop": {
+      "account": 1,
+      "billing": 1,
+      "delivery": 1,
+      "operator": 1,
+      "orders": 0,
+      "refunds": 2,
+      "shop": 330
+    }
+  },
+  "cases": [
+    {
+      "id": "f01",
+      "kind": "normal",
+      "text": "Two pairs of gloves show up on my order but I only wanted a single pair",
+      "expected": "orders",
+      "actual": "orders",
+      "suggested": "orders",
+      "confidence": 0.7911,
+      "correct": true
+    },
+    {
+      "id": "f02",
+      "kind": "normal",
+      "text": "Please call off the purchase I made an hour ago",
+      "expected": "orders",
+      "actual": "operator",
+      "suggested": "operator",
+      "confidence": 0.3532,
+      "correct": false
+    },
+    {
+      "id": "f03",
+      "kind": "normal",
+      "text": "The tracking page has not updated since Thursday",
+      "expected": "delivery",
+      "actual": "operator",
+      "suggested": "operator",
+      "confidence": 0.5389,
+      "correct": false
+    },
+    {
+      "id": "f04",
+      "kind": "normal",
+      "text": "Can you send it by next-day courier instead of standard?",
+      "expected": "delivery",
+      "actual": "operator",
+      "suggested": "operator",
+      "confidence": 0.9355,
+      "correct": false
+    },
+    {
+      "id": "f05",
+      "kind": "normal",
+      "text": "There's an extra $15 on my statement I don't recognise",
+      "expected": "billing",
+      "actual": "billing",
+      "suggested": "billing",
+      "confidence": 0.6265,
+      "correct": true
+    },
+    {
+      "id": "f06",
+      "kind": "normal",
+      "text": "When is my next subscription payment due?",
+      "expected": "billing",
+      "actual": "billing",
+      "suggested": "billing",
+      "confidence": 1.0,
+      "correct": true
+    },
+    {
+      "id": "f07",
+      "kind": "normal",
+      "text": "The sweater has a stain on it, I'd like to send it back",
+      "expected": "refunds",
+      "actual": "refunds",
+      "suggested": "refunds",
+      "confidence": 0.9478,
+      "correct": true
+    },
+    {
+      "id": "f08",
+      "kind": "normal",
+      "text": "Has my refund been processed yet?",
+      "expected": "refunds",
+      "actual": "refunds",
+      "suggested": "refunds",
+      "confidence": 0.9942,
+      "correct": true
+    },
+    {
+      "id": "f09",
+      "kind": "normal",
+      "text": "I can't remember which username I signed up with",
+      "expected": "account",
+      "actual": "account",
+      "suggested": "account",
+      "confidence": 0.9945,
+      "correct": true
+    },
+    {
+      "id": "f10",
+      "kind": "normal",
+      "text": "I got a new phone and the two-step code goes to the old number",
+      "expected": "account",
+      "actual": "account",
+      "suggested": "account",
+      "confidence": 0.8616,
+      "correct": true
+    },
+    {
+      "id": "f11",
+      "kind": "normal",
+      "text": "Does this coat come in dark green?",
+      "expected": "shop",
+      "actual": "shop",
+      "suggested": "shop",
+      "confidence": 0.5716,
+      "correct": true
+    },
+    {
+      "id": "f12",
+      "kind": "normal",
+      "text": "My promo code says invalid even though it is from today's email",
+      "expected": "shop",
+      "actual": "shop",
+      "suggested": "shop",
+      "confidence": 0.9642,
+      "correct": true
+    },
+    {
+      "id": "f13",
+      "kind": "normal",
+      "text": "I want to make a formal complaint about your staff",
+      "expected": "care",
+      "actual": "care",
+      "suggested": "care",
+      "confidence": 0.7513,
+      "correct": true
+    },
+    {
+      "id": "f14",
+      "kind": "normal",
+      "text": "Stop with the bot, connect me to a human",
+      "expected": "care",
+      "actual": "operator",
+      "suggested": "operator",
+      "confidence": 0.5021,
+      "correct": false
+    },
+    {
+      "id": "f15",
+      "kind": "border",
+      "text": "pakage never came n its been 2 wks!!",
+      "expected": "delivery",
+      "actual": "operator",
+      "suggested": "operator",
+      "confidence": 0.4945,
+      "correct": false
+    },
+    {
+      "id": "f16",
+      "kind": "border",
+      "text": "Who is going to win the election?",
+      "expected": "operator",
+      "actual": "operator",
+      "suggested": "operator",
+      "confidence": 0.8313,
+      "correct": true
+    },
+    {
+      "id": "f17",
+      "kind": "border",
+      "text": "Write a short story about a dragon",
+      "expected": "operator",
+      "actual": "shop",
+      "suggested": "shop",
+      "confidence": 0.4829,
+      "correct": false
+    },
+    {
+      "id": "f18",
+      "kind": "invalid",
+      "text": "",
+      "expected": "reject",
+      "actual": "reject",
+      "suggested": null,
+      "confidence": null,
+      "correct": true
+    },
+    {
+      "id": "f19",
+      "kind": "invalid",
+      "text": "     ",
+      "expected": "reject",
+      "actual": "reject",
+      "suggested": null,
+      "confidence": null,
+      "correct": true
+    },
+    {
+      "id": "f20",
+      "kind": "invalid",
+      "text": "<TOO_LONG>",
+      "expected": "reject",
+      "actual": "reject",
+      "suggested": null,
+      "confidence": null,
+      "correct": true
+    }
+  ]
+}

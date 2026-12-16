@@ -37,5 +37,8 @@ def test_register_repeat_and_previous(work, store):  # noqa: F811
     second = track.register(log(work, "hybrid", LOOSE))
     assert client.get_model_version_by_alias(name, "champion").version == second
     assert client.get_model_version_by_alias(name, "previous").run_id == first["run_id"]
+    assert int(track.rollback()) == 1
+    assert client.get_model_version_by_alias(name, "previous").version == second
+    assert track.rollback() == second
     loaded = mlflow.pyfunc.load_model(f"models:/{name}@champion")
     assert loaded.predict(["track my refund"])[0]["suggested_team"] == "refunds"

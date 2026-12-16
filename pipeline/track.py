@@ -1,4 +1,4 @@
-"""Запись версии в MLflow и регистрация: python -m pipeline.track --version hybrid [--register]"""
+"""Запись версии в MLflow и регистрация: python -m pipeline.track --version hybrid [--register] или --rollback"""
 import argparse
 import hashlib
 import json
@@ -107,12 +107,28 @@ def register(logged: dict) -> str:
     return new.version
 
 
+def rollback() -> str:
+    """Возвращает алиас champion предыдущей версии."""
+    client = MlflowClient()
+    try:
+        old, new = (client.get_model_version_by_alias(REGISTERED_NAME, a).version for a in ("champion", "previous"))
+    except MlflowException:
+        sys.exit("В Registry нет предыдущей версии, откатываться некуда")
+    client.set_registered_model_alias(REGISTERED_NAME, "champion", new)
+    client.set_registered_model_alias(REGISTERED_NAME, "previous", old)
+    return new
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", default="hybrid")
     parser.add_argument("--register", action="store_true")
+    parser.add_argument("--rollback", action="store_true")
     args = parser.parse_args()
     setup()
+    if args.rollback:
+        print(f"Registry: {REGISTERED_NAME} v{rollback()} @champion")
+        return
     logged = log_version(args.version, load_params(), ROOT / "artifacts/models", ROOT / "artifacts/reports")
     print(f"{args.version}: run_id={logged['run_id']} gate={logged['gate']}")
     if args.register:

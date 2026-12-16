@@ -48,6 +48,10 @@ models:
   baseline: {words: none}
   # Выбран по dev (pipeline.compare) и ручным фразам другого стиля (pipeline.compare_style).
   hybrid: {words: none, word_ngrams: 2, char_ngrams: true, minilm: true, C: 10.0}
+  # Сильнее регуляризация: вероятности осторожнее. На ручных фразах наравне с hybrid.
+  hybrid_c1: {words: none, word_ngrams: 2, char_ngrams: true, minilm: true, C: 1.0}
+  # Без MiniLM: быстрее, но слабее на непривычных формулировках. Заблокирована gate.
+  light: {words: none, word_ngrams: 2, char_ngrams: true, C: 10.0}
   broken: {words: none, shuffle_labels: true}
 
 # Порог задан ДО обучения на новых данных. Обоснование в eval/README.md.
@@ -59,3 +63,12 @@ gate:
 # Порог уверенности подбирается на dev: наименьший, при котором среди автоматически
 # направленных обращений не меньше этой доли верных.
 target_routed_precision: 0.90
+
+# Сигналы после выпуска (pipeline.monitor). Заданы до первого учения.
+monitoring:
+  max_server_error_rate: 0.01
+  max_p95_ms: 200
+  low_confidence: 0.7
+  max_low_confidence_share: 0.10  # на dev у hybrid таких ответов 3 %
+  min_label_accuracy: 0.90        # та же цель, что target_routed_precision
+  min_labels: 100

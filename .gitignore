@@ -13,3 +13,4 @@ artifacts/published/
 mlruns/
 mlflow.db
 ci_release/
+logs/

@@ -5,7 +5,7 @@ import shutil
 
 import pytest
 
-from pipeline.steps import publish
+from pipeline.steps import publish, rollback
 from tests.test_project import PARAMS, work  # noqa: F401
 
 LOOSE = {k: 0.0 for k in PARAMS["gate"]}
@@ -45,6 +45,20 @@ def test_repeat_is_idempotent_and_previous_is_kept(dirs):
     second = publish("hybrid", LOOSE, *dirs)
     assert json.loads((out / "current/release.json").read_text())["release_id"] == second
     assert json.loads((out / "previous/release.json").read_text())["release_id"] == first
+
+
+def test_rollback(dirs):
+    *_, out = dirs
+    first = publish("baseline", LOOSE, *dirs)
+    with pytest.raises(SystemExit, match="откатываться некуда"):
+        rollback(out)
+    second = publish("hybrid", LOOSE, *dirs)
+    assert rollback(out) == first
+    assert os.readlink(out / "previous") == f"releases/{second}"
+    (out / "previous/model.joblib").write_bytes(b"broken")
+    with pytest.raises(SystemExit, match="повреждён"):
+        rollback(out)
+    assert os.readlink(out / "current") == f"releases/{first}"
 
 
 def test_model_changed_after_evaluate_is_not_published(dirs):

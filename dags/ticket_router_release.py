@@ -16,7 +16,7 @@ with DAG(
     schedule=None,
     catchup=False,
     max_active_runs=1,  # шаги пишут в общие папки
-    params={"version": Param("hybrid", enum=["baseline", "hybrid", "broken"], description="Какую версию выпускать")},
+    params={"version": Param("hybrid", enum=["baseline", "hybrid", "hybrid_c1", "light", "broken"], description="Какую версию выпускать")},
     tags=["shop-ticket-router"],
 ) as dag:
 

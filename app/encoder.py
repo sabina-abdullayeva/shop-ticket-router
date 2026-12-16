@@ -11,6 +11,7 @@ DEFAULT_DIR = Path(__file__).resolve().parent.parent / "data/minilm"
 
 @lru_cache
 def _load(folder: str):
+    os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")  # до импорта: сервис ничего не отправляет наружу
     import onnxruntime as ort
     from tokenizers import Tokenizer
 

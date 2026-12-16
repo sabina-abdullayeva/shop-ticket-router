@@ -1,0 +1,49 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+# Без ключей, GPU, исходных данных и скачивания MiniLM.
+jobs:
+  test-and-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Tests
+        run: python -m pytest -q
+      - name: Quality gate, release version must pass
+        run: python -m pipeline.steps validate --version hybrid
+      - name: Quality gate, broken version must be blocked
+        run: |
+          if python -m pipeline.steps validate --version broken; then
+            echo "Gate пропустил испорченную версию"; exit 1
+          fi
+
+  docker:
+    needs: test-and-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Train a tiny test model
+        run: python -m tests.make_test_release
+      - name: Build image
+        run: docker build --build-arg MODEL_DIR=ci_release --build-arg GIT_COMMIT=${{ github.sha }} -t shop-ticket-router:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name router -p 127.0.0.1:8000:8000 shop-ticket-router:ci
+          python smoke.py http://127.0.0.1:8000 || { docker logs router; exit 1; }

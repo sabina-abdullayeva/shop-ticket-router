@@ -18,10 +18,8 @@ TEAMS = {"orders": "cancel my purchase", "delivery": "where is my parcel", "bill
          "care": "complaint about staff", "operator": "weather forecast tomorrow"}
 
 
-@pytest.fixture(scope="module")
-def work(tmp_path_factory):
+def make_work(tmp):
     """Путь train → evaluate на крошечных искусственных данных."""
-    tmp = tmp_path_factory.mktemp("work")
     (tmp / "data").mkdir()
     for split, n in (("train", 20), ("dev", 5), ("test", 5)):
         rows = [{"text": f"{phrase} {split} {i}", "team": team, "intent": team,
@@ -32,6 +30,11 @@ def work(tmp_path_factory):
         train(PARAMS, version, tmp / "data", tmp / "models")
         evaluate(version, tmp / "data", tmp / "models", tmp / "reports")
     return tmp
+
+
+@pytest.fixture(scope="module")
+def work(tmp_path_factory):
+    return make_work(tmp_path_factory.mktemp("work"))
 
 
 @pytest.fixture

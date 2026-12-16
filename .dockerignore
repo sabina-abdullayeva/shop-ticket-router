@@ -1,0 +1,12 @@
+# В образ попадает только перечисленное
+*
+!requirements.txt
+!app/
+!data/
+data/*
+!data/minilm/
+!artifacts/
+artifacts/*
+!artifacts/published/
+!ci_release/
+**/__pycache__/

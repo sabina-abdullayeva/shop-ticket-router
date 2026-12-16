@@ -122,6 +122,39 @@ sh airflow.sh dags trigger ticket_router_release -c '{"version": "hybrid"}'
 .venv/bin/python -m pytest -q
 ```
 
+Пример запроса:
+
+```bash
+curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d '{"text": "Where is my parcel?"}'
+```
+
+`GET /version` возвращает версию модели, выпуск (`release_id`) и коммит кода. Пустой или слишком длинный текст получает код 422.
+
+## Docker
+
+Нужны выпущенная модель (`publish`) и веса MiniLM (`download.sh`): они копируются в образ, поэтому контейнер работает без сети.
+
+```bash
+TAG=$(sh build.sh)
+docker run -d --name router -p 127.0.0.1:8000:8000 "$TAG"
+python3 smoke.py http://127.0.0.1:8000
+docker rm -f router
+```
+
+Тег: `shop-ticket-router:<выпуск>-<коммит>`. Если есть незакоммиченные изменения, в конце будет `-dirty`, такой образ не выпускайте.
+
+`smoke.py` проверяет `/health`, `/version`, один запрос и отказ на пустой текст, при ошибке завершается с кодом 1. Вторым аргументом можно передать ожидаемый `release_id`. Сервис в контейнере работает не от root и занимает около 250 МБ памяти, образ 263 МБ в сжатом виде.
+
+## CI
+
+`.github/workflows/ci.yml` запускается при каждом push в `main` и в pull request, без ключей, GPU, исходных данных и MiniLM:
+
+1. **Тесты.** Модель обучается на крошечных искусственных данных.
+2. **Quality gate** по сохранённым отчётам: `hybrid` должна пройти, `broken` должна быть заблокирована. Тест `test_reports.py` пересчитывает macro-F1 и долю верных случаев из матрицы ошибок и ответов, поэтому исправить только итоговое число не получится.
+3. **Docker:** сборка образа с учебной моделью и smoke-test.
+
+CI не переобучает настоящую модель: после изменения данных, признаков или eval заново выполните `evaluate` и закоммитьте отчёты.
+
 ## Результаты
 
 | Версия | Macro-F1, тест ABCD | Не по теме → оператор | Ручные случаи | Gate |
@@ -156,5 +189,5 @@ sh airflow.sh dags trigger ticket_router_release -c '{"version": "hybrid"}'
 - [x] Данные, модель, gate, API, тесты
 - [x] MLflow: runs, Registry, трассы
 - [x] Шаг publish и Airflow DAG
-- [ ] Dockerfile, smoke-test, CI
+- [x] Dockerfile, smoke-test, CI
 - [ ] Сводка мониторинга, откат, `project_passport.md`

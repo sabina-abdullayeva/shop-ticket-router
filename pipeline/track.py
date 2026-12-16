@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -37,6 +38,9 @@ def code_sha256() -> str:
 
 
 def git_commit() -> str:
+    if shutil.which("git") is None:
+        return "git-not-installed"
+
     def git(*args):
         return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
     head = git("rev-parse", "HEAD")

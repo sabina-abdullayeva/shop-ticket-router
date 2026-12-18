@@ -1,0 +1,31 @@
+$ broken image: deploy must fail and restore hybrid_c1
+OK   /health {'status': 'ok'}
+FAIL /version {'detail': 'Модель не загружена'}
+2026-12-16T18:15:21Z FAILED shop-ticket-router:bad-0000000
+OK   /health {'status': 'ok'}
+OK   /version {'model_version': 'hybrid_c1', 'release_id': 'hybrid_c1-94cf6b048eb5', 'data_sha256': 'b93b73f5e4dc99c9fc95aefeb5583d4cc55c0f33692d954a664ec1953fdcb111', 'git_commit': '7e84e6f'}
+OK   /predict {'team': 'delivery', 'suggested_team': 'delivery', 'confidence': 0.8821, 'model_version': 'hybrid_c1', 'request_id': 'b7f644c3a6d04b94b89b200d49b78085'}
+OK   /predict, пустой текст HTTP 422
+SMOKE-TEST PASSED
+2026-12-16T18:15:24Z restored shop-ticket-router:hybrid_c1-94cf6b048eb5-7e84e6f
+exit 1
+
+$ rollback hybrid_c1 -> hybrid
+OK   /health {'status': 'ok'}
+OK   /version {'model_version': 'hybrid', 'release_id': 'hybrid-4a085602519f', 'data_sha256': 'b93b73f5e4dc99c9fc95aefeb5583d4cc55c0f33692d954a664ec1953fdcb111', 'git_commit': '7e84e6f'}
+OK   /predict {'team': 'delivery', 'suggested_team': 'delivery', 'confidence': 0.9746, 'model_version': 'hybrid', 'request_id': '19111d65108340e2a5e9aba77dac282b'}
+OK   /predict, пустой текст HTTP 422
+SMOKE-TEST PASSED
+2026-12-16T18:15:26Z deployed shop-ticket-router:hybrid-4a085602519f-7e84e6f (было: shop-ticket-router:hybrid_c1-94cf6b048eb5-7e84e6f)
+exit 0
+ROLLBACK: hybrid_c1-94cf6b048eb5 -> hybrid-4a085602519f
+Registry: shop-ticket-router v1 @champion
+current=releases/hybrid-4a085602519f previous=releases/hybrid_c1-94cf6b048eb5
+{"model_version":"hybrid","release_id":"hybrid-4a085602519f","data_sha256":"b93b73f5e4dc99c9fc95aefeb5583d4cc55c0f33692d954a664ec1953fdcb111","git_commit":"7e84e6f"}
+
+$ logs/deploys.log
+2026-12-16T18:14:19Z deployed shop-ticket-router:hybrid-4a085602519f-7e84e6f (было: ничего)
+2026-12-16T18:14:32Z deployed shop-ticket-router:hybrid_c1-94cf6b048eb5-7e84e6f (было: shop-ticket-router:hybrid-4a085602519f-7e84e6f)
+2026-12-16T18:15:21Z FAILED shop-ticket-router:bad-0000000
+2026-12-16T18:15:24Z restored shop-ticket-router:hybrid_c1-94cf6b048eb5-7e84e6f
+2026-12-16T18:15:26Z deployed shop-ticket-router:hybrid-4a085602519f-7e84e6f (было: shop-ticket-router:hybrid_c1-94cf6b048eb5-7e84e6f)

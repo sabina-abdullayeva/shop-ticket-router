@@ -1,0 +1,30 @@
+{
+  "release": "hybrid_c1-94cf6b048eb5",
+  "requests": 205,
+  "statuses": {
+    "200": 200,
+    "422": 5
+  },
+  "server_error_rate": 0.0,
+  "rejected_input_rate": 0.0244,
+  "p50_ms": 11.0,
+  "p95_ms": 39.4,
+  "low_confidence_share": 0.15,
+  "operator_share": 0.06,
+  "teams": {
+    "shop": 62,
+    "billing": 40,
+    "delivery": 34,
+    "refunds": 20,
+    "account": 20,
+    "operator": 12,
+    "orders": 7,
+    "care": 5
+  },
+  "labels": 198,
+  "label_accuracy": 0.9192,
+  "alerts": [
+    "неуверенных ответов 15.0%"
+  ],
+  "action": "investigate"
+}

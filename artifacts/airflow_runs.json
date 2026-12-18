@@ -63,6 +63,39 @@
         "GATE: PASSED",
         "PUBLISH: hybrid-4a085602519f уже выпущен, изменений нет"
       ]
+    },
+    {
+      "run_id": "release-4-light-blocked",
+      "model_version": "light",
+      "state": "failed",
+      "start": "2026-12-16T18:13:04.502783Z",
+      "end": "2026-12-16T18:13:28.303069Z",
+      "tasks": {
+        "prepare": "success",
+        "evaluate": "success",
+        "validate": "failed",
+        "publish": "upstream_failed"
+      },
+      "log": [
+        "GATE: BLOCKED: case_accuracy 0.647 < 0.8"
+      ]
+    },
+    {
+      "run_id": "release-5-hybrid-c1",
+      "model_version": "hybrid_c1",
+      "state": "success",
+      "start": "2026-12-16T18:13:32.531179Z",
+      "end": "2026-12-16T18:14:07.852490Z",
+      "tasks": {
+        "prepare": "success",
+        "evaluate": "success",
+        "validate": "success",
+        "publish": "success"
+      },
+      "log": [
+        "GATE: PASSED",
+        "PUBLISH: выпущен hybrid_c1-94cf6b048eb5"
+      ]
     }
   ],
   "release": {

@@ -7,7 +7,7 @@ from pipeline.metrics import ABCD_TEAMS
 from pipeline.steps import EVAL, ROOT, sha256
 
 
-@pytest.mark.parametrize("version", ["baseline", "hybrid", "broken"])
+@pytest.mark.parametrize("version", ["baseline", "hybrid", "hybrid_c1", "light", "broken"])
 def test_report_metrics_are_consistent(version):
     report = json.loads((ROOT / f"artifacts/reports/{version}.json").read_text(encoding="utf-8"))
     assert report["eval_sha256"] == sha256(EVAL), "набор изменился, повторите evaluate"

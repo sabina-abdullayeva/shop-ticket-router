@@ -1,7 +1,10 @@
 """Сводка по логам сервиса и сигналы: python -m pipeline.monitor logs/router.log [--release ID] [--labels labels.csv]
 
 Метки приходят позже: сотрудник, закрывший обращение, указывает верную команду. Файл: request_id,team.
-Код 1 означает, что порог нарушен и версию нужно разбирать или откатывать.
+Решение (action) и код выхода:
+  ok = 0;
+  investigate = 1: задержка или неуверенные ответы. Причиной может быть новый трафик, откат тут не всегда поможет;
+  rollback = 2: ошибки сервера или низкая точность по меткам.
 """
 import argparse
 import json
@@ -23,6 +26,17 @@ def read_log(text: str) -> pd.DataFrame:
     return df.astype({"status": int, "ms": float}).assign(confidence=pd.to_numeric(df["confidence"], errors="coerce"))
 
 
+def select_release(df: pd.DataFrame, release: str | None = None) -> tuple[pd.DataFrame, str]:
+    """Запросы одного выпуска. Строки без версии (503, неверный JSON) относим к соседнему выпуску."""
+    versions = df["version"].where(df["version"] != "-").ffill().bfill().fillna("unknown")
+    if df.empty:
+        sys.exit("В логе нет запросов")
+    release = release or versions.iloc[-1]
+    if not (versions == release).any():
+        sys.exit(f"В логе нет выпуска {release}")
+    return df[versions == release], release
+
+
 def summarize(df: pd.DataFrame, limits: dict, labels: pd.DataFrame | None = None) -> dict:
     ok = df[df["status"] == 200]
     share = lambda mask: round(float(mask.mean()), 4) if len(mask) else 0.0  # noqa: E731
@@ -35,9 +49,10 @@ def summarize(df: pd.DataFrame, limits: dict, labels: pd.DataFrame | None = None
         "operator_share": share(ok["team"] == "operator"),
         "teams": {k: int(v) for k, v in ok["team"].value_counts().items()},
     }
-    alerts = []
+    alerts, action = [], "ok"
     if out["server_error_rate"] > limits["max_server_error_rate"]:
         alerts.append(f"ошибки сервера {out['server_error_rate']:.1%}")
+        action = "rollback"
     if out["p95_ms"] is not None and out["p95_ms"] > limits["max_p95_ms"]:
         alerts.append(f"p95 {out['p95_ms']} мс")
     if out["low_confidence_share"] > limits["max_low_confidence_share"]:
@@ -49,9 +64,12 @@ def summarize(df: pd.DataFrame, limits: dict, labels: pd.DataFrame | None = None
             out["label_accuracy"] = share(joined["team"] == joined["true_team"])
             if out["label_accuracy"] < limits["min_label_accuracy"]:
                 alerts.append(f"точность по меткам {out['label_accuracy']:.3f} < {limits['min_label_accuracy']}")
+                action = "rollback"
         else:
             out["label_accuracy"] = None  # меток мало, вывод делать рано
-    return {**out, "alerts": alerts}
+    if alerts and action == "ok":
+        action = "investigate"
+    return {**out, "alerts": alerts, "action": action}
 
 
 def main() -> None:
@@ -62,22 +80,13 @@ def main() -> None:
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     df = read_log(args.log.read_text(encoding="utf-8", errors="replace"))
-    known = df[df["version"] != "-"]
-    if known.empty:
-        sys.exit("В логе нет запросов к модели")
-    release = args.release or known["version"].iloc[-1]
-    # Запросы без версии (503, неверный JSON) относим к выбранному выпуску, если они шли вместе с ним
-    span = known.index[known["version"] == release]
-    if not len(span):
-        sys.exit(f"В логе нет выпуска {release}")
-    part = df.loc[span.min():span.max()]
-    part = part[part["version"].isin([release, "-"])]
+    part, release = select_release(df, args.release)
     report = {"release": release, **summarize(part, load_params()["monitoring"], pd.read_csv(args.labels) if args.labels else None)}
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if args.out:
         write_json(args.out, report)
-    print("MONITOR: " + ("ALERT: " + "; ".join(report["alerts"]) if report["alerts"] else "OK"))
-    sys.exit(1 if report["alerts"] else 0)
+    print(f"MONITOR: {report['action']}" + (": " + "; ".join(report["alerts"]) if report["alerts"] else ""))
+    sys.exit({"ok": 0, "investigate": 1, "rollback": 2}[report["action"]])
 
 
 if __name__ == "__main__":

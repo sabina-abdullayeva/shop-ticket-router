@@ -15,6 +15,38 @@
 
 Путь В: небольшая ML-модель на CPU. Выбранная версия `hybrid`: TF-IDF (слова, биграммы, символьные n-граммы) + эмбеддинги MiniLM → логистическая регрессия.
 
+Пользователь: первая линия поддержки. Сервис экономит ручную сортировку, но не отвечает покупателю: при сомнении обращение уходит человеку. Паспорт проекта: [`project_passport.md`](project_passport.md).
+
+## Архитектура
+
+```
+download.sh → data/raw ─ prepare → data/processed ─ train → artifacts/models/<версия>.joblib
+                                                      │
+                        eval/eval_v2.csv, test ─ evaluate → artifacts/reports/<версия>.json ─ validate (gate)
+                                                      │                                         │
+                        MLflow: runs, Registry ← pipeline.track                       publish → artifacts/published/current
+                                                                                                │
+                        Airflow DAG: prepare → evaluate → validate → publish          build.sh → Docker-образ ─ deploy.sh + smoke.py
+                                                                                                │
+                                                                     FastAPI /predict → логи → pipeline.monitor → решение об откате
+```
+
+| Папка | Что внутри |
+|---|---|
+| `app/` | FastAPI, проверка ввода, inference, MiniLM через ONNX |
+| `pipeline/` | шаги, gate, MLflow, мониторинг, учебный трафик |
+| `dags/` | DAG `ticket_router_release` |
+| `eval/` | ручные наборы и правила оценки |
+| `tests/` | API, gate, публикация, MLflow, отчёты, мониторинг, безопасность |
+| `artifacts/` | отчёты, сводки запусков, скриншоты. Модели в Git не хранятся |
+
+## Требования к компьютеру
+
+- macOS или Linux, Python 3.11, [uv](https://docs.astral.sh/uv/), Docker. Проверено на Apple M4 Max и в Linux x86 (CI).
+- CPU, без GPU. Около 2 ГБ на диске: данные 151 МБ, окружения проекта и Airflow, образ около 1 ГБ.
+- Время с нуля: установка и загрузка меньше минуты, pipeline для `baseline` и `hybrid` около 2 минут.
+- Сеть нужна только для установки и `download.sh`. Ключи и платные сервисы не нужны.
+
 ## Установка и данные
 
 ```bash
@@ -56,7 +88,7 @@ sh download.sh
 
 `publish` сам перепроверяет gate и сверяет хеш модели с отчётом, поэтому выпустить непроверенный файл нельзя. Повтор с той же моделью ничего не меняет. При выпуске новой модели прежняя остаётся по ссылке `previous`.
 
-Повторное обучение даёт те же предсказания, но другой хеш файла: порядок записи внутри joblib меняется от запуска к запуску.
+Повторное обучение даёт те же предсказания, но другой хеш файла: порядок записи внутри joblib меняется от запуска к запуску. Поэтому после `train` и `evaluate` в свежем клоне в отчёте изменится только `model_sha256`, а метрики совпадут. Хеши данных тоже совпадут: `train.csv` начинается на `b93b73f5e4dc`, `test.csv` на `d5b99197f3f9`.
 
 ## Airflow
 
@@ -195,6 +227,36 @@ docker logs router > logs/now.log 2>&1
 - **Контейнер:** не root, файловая система только для чтения, без лишних прав, порт открыт только на этом компьютере. Авторизации и ограничения частоты запросов нет, для публичного сервера их нужно добавить.
 - **Ресурсы:** CPU, около 250 МБ памяти при лимите 512 МБ, платных вызовов нет. `joblib` загружайте только из своего `publish`: чужой файл может выполнить код.
 
+## Настройки
+
+Сервис и скрипты читают только переменные окружения, секретов нет. Пример: `.env.example`.
+
+| Переменная | Где | По умолчанию |
+|---|---|---|
+| `MODEL_PATH` | сервис | `artifacts/published/current/model.joblib` |
+| `MINILM_DIR` | сервис, обучение | `data/minilm` |
+| `GIT_COMMIT` | сервис, задаёт `build.sh` | `unknown` |
+| `MLFLOW_TRACKING_URI`, `MLFLOW_ARTIFACTS` | `pipeline.track` | `mlflow.db`, `mlruns/` |
+| `ROUTER_NAME`, `ROUTER_PORT` | `deploy.sh` | `router`, `8000` |
+| `AIRFLOW_PORT` | `airflow.sh` | `8080` |
+| `PROJECT_PYTHON` | DAG | `.venv/bin/python` |
+
+## Типичные сбои
+
+| Симптом | Причина и решение |
+|---|---|
+| `Нет файлов ... в data/raw` | не скачаны данные: `sh download.sh` |
+| `Нет файлов MiniLM` | то же, или задайте `MINILM_DIR` |
+| `/version` и `/predict` отвечают 503 | нет выпуска: выполните `publish` или проверьте `MODEL_PATH` |
+| `Модель обучена на других данных` | после `prepare` повторите `train` |
+| `Оценивали другой файл модели` | после `train` повторите `evaluate`, затем `publish` |
+| gate заблокировал версию | это ожидаемо: причина в выводе `validate`, пороги в `params.yaml` |
+| `failed to connect to the docker API` | запустите Docker Desktop |
+| тег образа с `-dirty` | есть незакоммиченные изменения, для выпуска сначала закоммитьте |
+| `deploy.sh` вернул прежнюю версию | новый образ не прошёл smoke-test: `docker logs router`, `logs/deploys.log` |
+| порт 8000, 8080 или 5001 занят | `ROUTER_PORT`, `AIRFLOW_PORT` или `--port` у MLflow |
+| задачи Airflow падают сразу на macOS | запускайте через `sh airflow.sh`, он задаёт нужные переменные |
+
 ## CI
 
 `.github/workflows/ci.yml` запускается при каждом push в `main` и в pull request, без ключей, GPU, исходных данных и MiniLM:
@@ -236,12 +298,3 @@ CI не переобучает настоящую модель: после из�
 ## История
 
 Этап 1 (только Bitext) сохранён в `artifacts/history_bitext/`. Macro-F1 0,999 на тесте Bitext не отражал качества: фразы почти повторялись. Поэтому данные заменены.
-
-## Осталось сделать
-
-- [x] Данные, модель, gate, API, тесты
-- [x] MLflow: runs, Registry, трассы
-- [x] Шаг publish и Airflow DAG
-- [x] Dockerfile, smoke-test, CI
-- [x] Мониторинг, откат, тесты безопасности
-- [ ] `project_passport.md`, проверка README с чистого клона

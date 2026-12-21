@@ -1,6 +1,7 @@
 #!/bin/sh
 # Запускает образ и проверяет его: sh deploy.sh <тег>. Откат = запуск с прежним тегом.
 # Если smoke-test не прошёл, сам возвращает версию, которая работала до этого.
+[ -n "$1" ] || { echo "Укажите тег: sh deploy.sh shop-ticket-router:<выпуск>-<коммит>" >&2; exit 2; }
 TAG="$1"; NAME="${ROUTER_NAME:-router}"; PORT="${ROUTER_PORT:-8000}"
 cd "$(dirname "$0")" || exit 1
 docker image inspect "$TAG" >/dev/null 2>&1 || { echo "Нет образа '$TAG'. Список: docker images shop-ticket-router" >&2; exit 2; }

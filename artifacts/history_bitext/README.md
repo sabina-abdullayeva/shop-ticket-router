@@ -72,11 +72,6 @@ curl -fL --create-dirs -o data/raw/bitext.csv "https://huggingface.co/datasets/b
 - Данные Bitext частично синтетические, фразы похожи друг на друга. `test_macro_f1` поэтому завышен, решение о выпуске принимается по `eval/`.
 - 17 валидных eval-случаев: одна ошибка меняет accuracy примерно на 6 п.п.
 
-## Осталось сделать
+## Что было дальше
 
-- [x] Обучить версии на настоящих данных
-- [x] Получить версию, которая проходит gate, и описать две ошибки
-- [ ] MLflow: runs, Registry
-- [ ] Шаг publish и Airflow DAG
-- [ ] Dockerfile, smoke-test, CI
-- [ ] Сводка мониторинга, откат, `project_passport.md`
+Этап закрыт: основой выборки стал ABCD, к нему добавлены CLINC и часть Bitext. Дальнейшая работа описана в основном `README.md`.

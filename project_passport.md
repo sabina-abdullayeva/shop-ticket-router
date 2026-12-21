@@ -32,16 +32,21 @@
 | Признаки | TF-IDF слов и биграмм, символьные n-граммы 3–5 (`char_wb`), эмбеддинги all-MiniLM-L6-v2 `1110a243` через ONNX |
 | Модель | логистическая регрессия, C = 10, порог уверенности 0,2 подобран на dev; файл `model_sha256` `4a085602519f…` |
 
-Данные. Все файлы скачиваются по закреплённой ревизии, поэтому у всех одинаковые. Всего около 148 МБ.
+Данные. Все файлы скачиваются по закреплённой ревизии, поэтому у всех одинаковые. Всего около 57 МБ.
 
 | Набор | Откуда | Ревизия | Файл и размер | Что внутри | Что взяли в выборку |
 |---|---|---|---|---|---|
 | ABCD | GitHub [asappresearch/abcd](https://github.com/asappresearch/abcd), MIT | `6b8700ce` | `abcd_v1.1.json.gz`, 37,0 МБ | 10 042 диалога покупателей с поддержкой магазина одежды, 96 подтем | train 7 878, dev 994, test 990 обращений для 6 команд |
 | CLINC150, вариант plus | Hugging Face [clinc/clinc_oos](https://huggingface.co/datasets/clinc/clinc_oos), CC BY 3.0 | `155b9c71` | 3 файла parquet, 0,5 МБ | 23 850 запросов к голосовому помощнику, 150 тем и запросы вне тем | train 1 500, dev 1 520, test 3 130 фраз не про магазин → `operator` |
 | Bitext customer support | Hugging Face [bitext/Bitext-customer-support-llm-chatbot-training-dataset](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset), CDLA-Sharing-1.0 | `430d1a89` | CSV, 19,2 МБ | 26 872 синтетические фразы поддержки, 27 интентов | train 2 380 (из них 1 000 для `care`), dev 100 и test 100 только для `care` |
-| all-MiniLM-L6-v2 (модель, не данные) | Hugging Face [sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), Apache-2.0 | `1110a243` | `model.onnx` 90,4 МБ, `tokenizer.json` 0,5 МБ | 6 слоёв, 22,6 млн параметров | используется как есть |
 
 Как из этого собирается выборка, описано в README, раздел «Данные».
+
+Предобученная модель. Её тоже скачивает `download.sh`.
+
+| Модель | Откуда | Ревизия | Файлы и размер | Что это | Как используется |
+|---|---|---|---|---|---|
+| all-MiniLM-L6-v2 | Hugging Face [sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), Apache-2.0 | `1110a243` | `model.onnx` 90,4 МБ, `tokenizer.json` 0,5 МБ | BERT из 6 слоёв, вектор 384, 22,6 млн параметров | готовые эмбеддинги без дообучения, подробнее в README, раздел «Модель» |
 
 Проверка с чистого клона на коммите `6caf9df`: хеши данных и все метрики совпали с исходными. Отличается только хеш файла модели, потому что joblib записывает её содержимое в разном порядке.
 
